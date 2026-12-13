@@ -1,41 +1,28 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions, declared in the manifest `scene_actions` and registered per
+// key by index.js. Fields arrive resolved; the handler returns the declared
+// scalar `outputs`. Throwing fails this action only.
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
-//
-// The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+// The scene TRIGGER (`low_level`) is the other direction: it is fired by the
+// tank service (src/devices/index.js) with `publishSceneEvent`. An action
+// never fires an event itself, or a scene bound to it would loop.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
+import { tankService } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  // Read the cloud now instead of waiting for the next poll.
+  async refresh_tanks(gladys, { config, service = tankService }) {
+    logger.info('Scene action refresh_tanks');
+    const tanks = await service.refresh(gladys, config);
+    const levels = tanks.map((tank) => tank.level).filter((level) => level !== null);
+    return {
+      tank_count: tanks.length,
+      // -1 when no tank reported a level, a scene author can gate on it.
+      lowest_level: levels.length > 0 ? Math.min(...levels) : -1,
+    };
   },
 };

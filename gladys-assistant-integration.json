@@ -3,177 +3,235 @@
   "type": "device",
   "name": "Tank Utility",
   "description": {
-    "en": "Niveau des cuves de propane",
-    "fr": "Intégration Tank Utility pour Gladys Assistant.",
-    "de": "Tank Utility-Integration für Gladys Assistant.",
-    "es": "Integración de Tank Utility para Gladys Assistant."
+    "en": "Monitor the level of your propane tanks with Tank Utility.",
+    "fr": "Suivez le niveau de vos cuves de propane avec Tank Utility.",
+    "de": "Überwachen Sie den Füllstand Ihrer Propantanks mit Tank Utility.",
+    "es": "Controle el nivel de sus depósitos de propano con Tank Utility."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-tank-utility:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-tank-utility/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Tank Utility account",
+        "fr": "Compte Tank Utility",
+        "de": "Tank-Utility-Konto",
+        "es": "Cuenta de Tank Utility"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the account you use on the Tank Utility website or app. Your tanks are then found automatically.",
+        "fr": "Connectez-vous avec le compte du site ou de l'application Tank Utility. Vos cuves sont ensuite trouvées automatiquement.",
+        "de": "Melden Sie sich mit dem Konto der Tank-Utility-Website oder -App an. Ihre Tanks werden dann automatisch gefunden.",
+        "es": "Inicie sesión con la cuenta del sitio o de la aplicación de Tank Utility. Sus depósitos se encuentran automáticamente."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://tankutility.com",
+          "label": {
+            "en": "Tank Utility website",
+            "fr": "Site de Tank Utility",
+            "de": "Website von Tank Utility",
+            "es": "Sitio de Tank Utility"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "text",
+      "label": {
+        "en": "Username (email)",
+        "fr": "Identifiant (e-mail)",
+        "de": "Benutzername (E-Mail)",
+        "es": "Usuario (correo)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "low_level_threshold",
+      "type": "number",
+      "label": {
+        "en": "Low level threshold (%)",
+        "fr": "Seuil de niveau bas (%)",
+        "de": "Schwelle für niedrigen Füllstand (%)",
+        "es": "Umbral de nivel bajo (%)"
+      },
+      "description": {
+        "en": "The \"Low level\" scene trigger fires when a tank drops below this level.",
+        "fr": "Le déclencheur de scène « Niveau bas » part quand une cuve passe sous ce niveau.",
+        "de": "Der Szenen-Auslöser „Niedriger Füllstand“ wird ausgelöst, wenn ein Tank unter diesen Wert fällt.",
+        "es": "El disparador de escena «Nivel bajo» se activa cuando un depósito baja de este nivel."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 20,
+      "min": 1,
+      "max": 99
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the cloud is read, in seconds. The sensors report a few times a day.",
+        "fr": "Fréquence de lecture du cloud, en secondes. Les capteurs remontent quelques mesures par jour.",
+        "de": "Wie oft die Cloud gelesen wird, in Sekunden. Die Sensoren melden einige Male pro Tag.",
+        "es": "Frecuencia de lectura de la nube, en segundos. Los sensores informan varias veces al día."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 3600,
+      "min": 600,
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "low_level",
+      "label": {
+        "en": "Tank level low",
+        "fr": "Niveau de cuve bas",
+        "de": "Tankfüllstand niedrig",
+        "es": "Nivel de depósito bajo"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A propane tank just dropped below the low level threshold.",
+        "fr": "Une cuve de propane vient de passer sous le seuil de niveau bas.",
+        "de": "Ein Propantank ist gerade unter die Schwelle für niedrigen Füllstand gefallen.",
+        "es": "Un depósito de propano acaba de bajar del umbral de nivel bajo."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Tank",
+            "fr": "Cuve",
+            "de": "Tank",
+            "es": "Depósito"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "level",
+          "type": "number",
+          "label": {
+            "en": "Level (%)",
+            "fr": "Niveau (%)",
+            "de": "Füllstand (%)",
+            "es": "Nivel (%)"
+          }
+        },
+        {
+          "key": "tank_name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Tank name",
+            "fr": "Nom de la cuve",
+            "de": "Name des Tanks",
+            "es": "Nombre del depósito"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_tanks",
+      "label": {
+        "en": "Refresh the tank levels",
+        "fr": "Actualiser les niveaux des cuves",
+        "de": "Tankfüllstände aktualisieren",
+        "es": "Actualizar los niveles de los depósitos"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read Tank Utility now instead of waiting for the next refresh.",
+        "fr": "Lit Tank Utility tout de suite, sans attendre le prochain rafraîchissement.",
+        "de": "Liest Tank Utility sofort, ohne die nächste Aktualisierung abzuwarten.",
+        "es": "Lee Tank Utility ahora, sin esperar a la próxima actualización."
+      },
+      "timeout_seconds": 60,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "tank_count",
+          "type": "number",
+          "label": {
+            "en": "Number of tanks",
+            "fr": "Nombre de cuves",
+            "de": "Anzahl der Tanks",
+            "es": "Número de depósitos"
+          }
+        },
+        {
+          "key": "lowest_level",
+          "type": "number",
+          "label": {
+            "en": "Lowest level (%, -1 if unknown)",
+            "fr": "Niveau le plus bas (%, -1 si inconnu)",
+            "de": "Niedrigster Füllstand (%, -1 wenn unbekannt)",
+            "es": "Nivel más bajo (%, -1 si se desconoce)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "tank_levels",
+      "label": {
+        "en": "Propane tanks",
+        "fr": "Cuves de propane",
+        "de": "Propantanks",
+        "es": "Depósitos de propano"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live level of each propane tank, with a refresh button.",
+        "fr": "Niveau en direct de chaque cuve de propane, avec un bouton d'actualisation.",
+        "de": "Aktueller Füllstand jedes Propantanks, mit Aktualisierungsknopf.",
+        "es": "Nivel en directo de cada depósito de propano, con botón de actualización."
+      },
+      "icon": "droplet",
+      "action_timeout_seconds": 60
     }
   ]
 }

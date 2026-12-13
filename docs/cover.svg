@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b3d6b"/>
+      <stop offset="1" stop-color="#1f7ab8"/>
+    </linearGradient>
+    <clipPath id="tank"><rect x="110" y="170" width="260" height="170" rx="85"/></clipPath>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <g>
+    <rect x="110" y="170" width="260" height="170" rx="85" fill="#e8f3fb"/>
+    <g clip-path="url(#tank)">
+      <rect x="110" y="250" width="260" height="100" fill="#f08c2a"/>
+    </g>
+    <rect x="110" y="170" width="260" height="170" rx="85" fill="none" stroke="#ffffff" stroke-width="8"/>
+    <rect x="215" y="140" width="50" height="30" rx="8" fill="#ffffff"/>
+    <rect x="150" y="345" width="14" height="40" fill="#ffffff"/>
+    <rect x="316" y="345" width="14" height="40" fill="#ffffff"/>
+    <rect x="130" y="383" width="54" height="10" rx="5" fill="#ffffff"/>
+    <rect x="296" y="383" width="54" height="10" rx="5" fill="#ffffff"/>
+  </g>
+  <text x="420" y="260" font-family="Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#ffffff">Tank</text>
+  <text x="420" y="340" font-family="Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#f6b04d">Utility</text>
+  <text x="422" y="385" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#d6e9f7">Propane tank level</text>
+</svg>

@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Tank Utility integration, created from the Gladys JavaScript template.
+- Propane tanks of a Tank Utility account found automatically, with their level (%) and temperature, read from the cloud.
+- `low_level` scene trigger, `refresh_tanks` scene action and `tank_levels` dashboard widget.
+- "Test the connection" button, and real catalog descriptions in English, French, German and Spanish.
+
+### Changed
+
+- Checked the SDK: `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
+
+### Removed
+
+- The demo devices (weather station, plug, light, switch, camera, motion sensor), the Open-Meteo example and their manifest entries.
 
 [Unreleased]: https://github.com/gboulvin/gladys-tank-utility/commits/main
