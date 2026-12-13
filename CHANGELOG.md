@@ -21,6 +21,10 @@ the notes of the version's GitHub Release.
 
 - Checked the SDK: `@gladysassistant/integration-sdk` is already at its latest version (0.16.1).
 
+### Fixed
+
+- The `username` config field used the invalid type `text`; it is now `string`, as the store admission check requires.
+
 ### Removed
 
 - The demo devices (weather station, plug, light, switch, camera, motion sensor), the Open-Meteo example and their manifest entries.
